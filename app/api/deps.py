@@ -16,6 +16,7 @@ from app.services.campaigns import CampaignService
 from app.services.gateway_pool import GatewayPool
 from app.services.history import HistoryService
 from app.services.model_gateway import ModelGateway
+from app.services.model_registry import DEFAULT_MODEL_ID
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -72,7 +73,7 @@ def get_ai_analyst() -> AiAnalyst:
 @lru_cache
 def get_model_gateway() -> ModelGateway:
     # Back-compat for tests that override a single gateway via the default pipeline id.
-    return get_gateway_pool().get("yolo-convnext-balanced")
+    return get_gateway_pool().get(DEFAULT_MODEL_ID)
 
 
 def get_analyze_service(

@@ -60,11 +60,12 @@ class S3ObjectStore:
         path = Path(local_path)
         if not path.is_file():
             return False
-        uri = s3_uri if s3_uri is not None else get_settings().detector_s3_uri
+        if s3_uri is None or s3_uri == "":
+            raise StorageError("Model S3 URI is not configured: None")
         try:
-            bucket, key = parse_s3_uri(uri)
+            bucket, key = parse_s3_uri(s3_uri)
         except ValueError as exc:
-            raise StorageError(f"Model S3 URI is not configured: {uri!r}") from exc
+            raise StorageError(f"Model S3 URI is not configured: {s3_uri!r}") from exc
         if self.object_exists(bucket, key):
             return False
         try:
@@ -92,16 +93,17 @@ class S3ObjectStore:
         self.client.create_bucket(**kwargs)
 
     def download_model(self, s3_uri: str | None = None) -> bytes:
-        uri = s3_uri if s3_uri is not None else get_settings().detector_s3_uri
+        if s3_uri is None or s3_uri == "":
+            raise ModelUnavailableError("Model S3 URI is not configured")
         try:
-            bucket, key = parse_s3_uri(uri)
+            bucket, key = parse_s3_uri(s3_uri)
         except ValueError as exc:
-            raise ModelUnavailableError(f"Model S3 URI is not configured: {uri!r}") from exc
+            raise ModelUnavailableError(f"Model S3 URI is not configured: {s3_uri!r}") from exc
         try:
             response = self.client.get_object(Bucket=bucket, Key=key)
             return response["Body"].read()
         except (ClientError, BotoCoreError) as exc:
-            raise ModelUnavailableError(f"Model object {uri} could not be downloaded") from exc
+            raise ModelUnavailableError(f"Model object {s3_uri} could not be downloaded") from exc
 
     def put_analysis_image(
         self,

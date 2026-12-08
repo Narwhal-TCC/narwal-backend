@@ -36,7 +36,7 @@ def _stub_builders():
     return yolo_calls, classifier_calls, yolo_builder, classifier_builder
 
 
-def test_ensure_loaded_downloads_five_artifacts_once(monkeypatch):
+def test_ensure_loaded_downloads_g5v2_artifacts_once(monkeypatch):
     get_settings.cache_clear()
     store = CountingStore()
     yolo_calls, cls_calls, yolo_builder, classifier_builder = _stub_builders()
@@ -49,10 +49,10 @@ def test_ensure_loaded_downloads_five_artifacts_once(monkeypatch):
     weights.ensure_loaded()
     weights.ensure_loaded()
 
-    assert len(store.downloads) == 5
-    assert len(set(store.downloads)) == 5
+    assert len(store.downloads) == 8
+    assert len(set(store.downloads)) == 8
     assert len(yolo_calls) == 2
-    assert len(cls_calls) == 3
+    assert len(cls_calls) == 6
     assert weights.is_loaded
     get_settings.cache_clear()
 
@@ -72,8 +72,8 @@ def test_concurrent_first_load_downloads_each_file_once(monkeypatch):
         for fut in futs:
             fut.result()
 
-    assert len(store.downloads) == 5
-    assert len(set(store.downloads)) == 5
+    assert len(store.downloads) == 8
+    assert len(set(store.downloads)) == 8
     get_settings.cache_clear()
 
 
@@ -93,11 +93,11 @@ def test_load_failure_leaves_unloaded_and_retry_succeeds(monkeypatch):
         weights.ensure_loaded()
     assert not weights.is_loaded
 
-    assert store.downloads == [settings.yolo_g5_s3_uri]
+    assert store.downloads == [settings.yolo_g5v2_s3_uri]
 
     store.failures.clear()
     weights.ensure_loaded()
     assert weights.is_loaded
-    assert len(store.downloads) == 6
-    assert store.downloads.count(settings.yolo_g5_s3_uri) == 2
+    assert len(store.downloads) == 9
+    assert store.downloads.count(settings.yolo_g5v2_s3_uri) == 2
     get_settings.cache_clear()

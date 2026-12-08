@@ -6,15 +6,15 @@ from app.core.errors import ModelUnavailableError
 from app.repositories.s3_store import S3ObjectStore
 
 BUCKET = "narwal-test"
-DETECTOR_KEY = "models/v1/retinanet_melhor.pt"
-CLASSIFIER_KEY = "models/v1/fusion_ghostnetv2_mobilenetv2_melhor.pt"
+DETECTOR_KEY = "models/v2/yolo_a_best.pt"
+CLASSIFIER_KEY = "models/v3/fusao_edgenext_small_best.pt"
+DETECTOR_URI = f"s3://{BUCKET}/{DETECTOR_KEY}"
+CLASSIFIER_URI = f"s3://{BUCKET}/{CLASSIFIER_KEY}"
 
 
 @pytest.fixture
 def local_env(monkeypatch):
     monkeypatch.setenv("S3_BUCKET", BUCKET)
-    monkeypatch.setenv("DETECTOR_S3_URI", f"s3://{BUCKET}/{DETECTOR_KEY}")
-    monkeypatch.setenv("CLASSIFIER_S3_URI", f"s3://{BUCKET}/{CLASSIFIER_KEY}")
     monkeypatch.setenv("S3_ENDPOINT_URL", "")
     monkeypatch.setenv("S3_PUBLIC_ENDPOINT", "")
     get_settings.cache_clear()
@@ -51,41 +51,39 @@ def test_put_analysis_image_round_trip_returns_stored_bytes(store):
 def test_download_model_returns_object_bytes(store):
     store.client.put_object(Bucket=BUCKET, Key=DETECTOR_KEY, Body=b"pt-artifact")
 
-    assert store.download_model() == b"pt-artifact"
+    assert store.download_model(DETECTOR_URI) == b"pt-artifact"
 
 
 def test_download_model_accepts_explicit_uri(store):
     store.client.put_object(Bucket=BUCKET, Key=CLASSIFIER_KEY, Body=b"fusion-bytes")
-    uri = f"s3://{BUCKET}/{CLASSIFIER_KEY}"
 
-    assert store.download_model(uri) == b"fusion-bytes"
+    assert store.download_model(CLASSIFIER_URI) == b"fusion-bytes"
 
 
 def test_download_model_missing_key_raises_model_unavailable(store):
     with pytest.raises(ModelUnavailableError) as excinfo:
-        store.download_model()
+        store.download_model(DETECTOR_URI)
 
     assert excinfo.value.code == "MODEL_UNAVAILABLE"
     assert excinfo.value.status_code == 503
 
 
 def test_download_model_with_misconfigured_uri_raises_model_unavailable(local_env):
-    local_env.setenv("DETECTOR_S3_URI", "")
     get_settings.cache_clear()
     with mock_aws():
         store = S3ObjectStore()
 
         with pytest.raises(ModelUnavailableError) as excinfo:
-            store.download_model()
+            store.download_model("")
 
     assert excinfo.value.code == "MODEL_UNAVAILABLE"
 
 
 def test_seed_model_if_missing_uploads_local_file(store, tmp_path):
-    model_path = tmp_path / "retinanet_melhor.pt"
+    model_path = tmp_path / "yolo_a_best.pt"
     model_path.write_bytes(b"pt-artifact")
 
-    uploaded = store.seed_model_if_missing(model_path)
+    uploaded = store.seed_model_if_missing(model_path, DETECTOR_URI)
 
     assert uploaded is True
     stored = store.client.get_object(Bucket=BUCKET, Key=DETECTOR_KEY)
@@ -93,12 +91,12 @@ def test_seed_model_if_missing_uploads_local_file(store, tmp_path):
 
 
 def test_seed_dual_artifacts_to_distinct_keys(store, tmp_path):
-    detector = tmp_path / "retinanet_melhor.pt"
+    detector = tmp_path / "yolo_a_best.pt"
     classifier = tmp_path / "fusion.pt"
     detector.write_bytes(b"detector-bytes")
     classifier.write_bytes(b"classifier-bytes")
-    detector_uri = f"s3://{BUCKET}/{DETECTOR_KEY}"
-    classifier_uri = f"s3://{BUCKET}/{CLASSIFIER_KEY}"
+    detector_uri = DETECTOR_URI
+    classifier_uri = CLASSIFIER_URI
 
     assert store.seed_model_if_missing(detector, detector_uri) is True
     assert store.seed_model_if_missing(classifier, classifier_uri) is True
@@ -107,11 +105,11 @@ def test_seed_dual_artifacts_to_distinct_keys(store, tmp_path):
 
 
 def test_seed_model_if_missing_is_idempotent(store, tmp_path):
-    model_path = tmp_path / "retinanet_melhor.pt"
+    model_path = tmp_path / "yolo_a_best.pt"
     model_path.write_bytes(b"pt-artifact")
     store.client.put_object(Bucket=BUCKET, Key=DETECTOR_KEY, Body=b"existing")
 
-    uploaded = store.seed_model_if_missing(model_path)
+    uploaded = store.seed_model_if_missing(model_path, DETECTOR_URI)
 
     assert uploaded is False
     stored = store.client.get_object(Bucket=BUCKET, Key=DETECTOR_KEY)

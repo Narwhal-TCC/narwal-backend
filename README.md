@@ -21,11 +21,11 @@ docker compose up --build
 
 On AWS the app uses **`/data/narwal.db`** on EBS (not `./db`). Prepare the mount once on the instance: `sudo sh scripts/prepare-sqlite-volume.sh /data`. Do **not** set `FIX_DB_PERMISSIONS` in production.
 
-Startup runs a best-effort bootstrap: ensure the bucket, upload the local RetinaNet and fusion
-`.pt` artifacts from `DETECTOR_LOCAL_PATH` / `CLASSIFIER_LOCAL_PATH` when missing in object storage,
-seed the platform admin from `PLATFORM_ADMIN_*` and a demo member from `SEED_DEMO_*` when absent in
-the database file, and preload both models. Each step logs a warning and the API still serves if a
-backing store is not ready yet.
+Startup runs a best-effort bootstrap: ensure the bucket, upload the local weights for the
+registered models when they are missing in object storage, seed the platform admin from
+`PLATFORM_ADMIN_*` and a demo member from `SEED_DEMO_*` when absent in the database file, and
+preload the default model. Each step logs a warning and the API still serves if a backing store
+is not ready yet.
 
 ## AWS deployment (Learner Lab)
 
@@ -59,9 +59,9 @@ curl -s http://localhost:8080/analyses -H "Authorization: Bearer $TOKEN"
 curl -s http://localhost:8080/analyses/$ANALYSIS_ID -H "Authorization: Bearer $TOKEN"
 ```
 
-Locally, startup uploads `data/models/retinanet_melhor.pt` and
-`data/models/fusion_ghostnetv2_mobilenetv2_melhor.pt` to their S3 URIs when missing. Without those
-files, upload them to MinIO manually or analyze returns `503 MODEL_UNAVAILABLE`.
+Locally, startup uploads the registered models' weight files from `data/models/` to their S3 URIs
+when missing. Without those files, upload them to MinIO manually or analyze returns
+`503 MODEL_UNAVAILABLE`.
 
 | Failure | Status | Code |
 | ------- | ------ | ---- |
@@ -81,7 +81,7 @@ python -m ruff check app tests
 
 Tests use moto and a fake model gateway, so neither AWS nor real `.pt` weights are required in CI.
 
-For real two-stage inference, install the project deps (`torch`, `torchvision`, `timm`) and ensure
-both artifacts are available via the configured S3 URIs (or local seed paths).
-`TwoStageTorchGateway` returns `MODEL_UNAVAILABLE` until both models download and load.
-RetinaNet uses `DETECTOR_SCORE_THRESHOLD` (default **0.5**, same as training `score_thresh`) before running the fusion classifier.
+For real inference, install the project deps (`torch`, `torchvision`, `timm`, `ultralytics`) and
+ensure the configured S3 URIs (or local seed paths) for the registered models are available.
+A model returns `MODEL_UNAVAILABLE` until its weights download and load.
+`DETECTOR_SCORE_THRESHOLD` (default **0.5**) is the minimum detector score before crop classification.

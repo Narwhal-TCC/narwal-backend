@@ -38,7 +38,7 @@ def _detection(**overrides) -> Detection:
 
 def _context(**overrides) -> AnalystContext:
     defaults = {
-        "model_id": "yolo-convnext-balanced",
+        "model_id": "yolo-g5v2-convnext-mobilevit",
         "image_width": 640,
         "image_height": 480,
         "detections": [_detection()],
@@ -52,8 +52,8 @@ def _context(**overrides) -> AnalystContext:
 def test_build_payload_keys_match_whitelist_and_omit_sensitive_fields():
     payload = build_payload(_context())
     assert set(payload.keys()) == PAYLOAD_TOP_LEVEL_KEYS
-    assert payload["model_id"] == "yolo-convnext-balanced"
-    assert payload["model_label"] == "YOLO + ConvNeXt (equilibrado)"
+    assert payload["model_id"] == "yolo-g5v2-convnext-mobilevit"
+    assert payload["model_label"] == "YOLO G5 v2 + ConvNeXt/MobileViT"
     assert "model_description" in payload
     assert payload["image_width"] == 640
     assert payload["image_height"] == 480

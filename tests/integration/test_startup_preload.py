@@ -15,7 +15,6 @@ def test_bootstrap_preloads_only_default_pipeline(monkeypatch, production_bootst
 
     monkeypatch.setattr("app.main.get_gateway_pool", lambda: _SpyPool())
     monkeypatch.setattr("app.main.S3ObjectStore.ensure_bucket", lambda self: None)
-    monkeypatch.setattr("app.main.seed_v2_model_artifacts", lambda _store: None)
     monkeypatch.setattr(
         "app.main.S3ObjectStore.seed_model_if_missing",
         lambda self, *args, **kwargs: False,

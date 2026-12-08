@@ -6,7 +6,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from app.core.config import convnext_s3_uri_list, get_settings
+from app.core.config import g5v2_ensemble_s3_uri_list, get_settings
 from app.core.errors import ModelUnavailableError
 from app.repositories.s3_store import S3ObjectStore
 
@@ -128,7 +128,7 @@ def _import_torch():
 
 
 class YoloConvnextWeights:
-    """Downloads v2 artifacts once and builds two YOLO detectors plus three ConvNeXt classifiers."""
+    """Downloads G5 v2 artifacts once and builds two YOLO detectors plus the classifier ensemble."""
 
     def __init__(
         self,
@@ -142,9 +142,9 @@ class YoloConvnextWeights:
         self.store = store or S3ObjectStore()
         self._yolo_builder = yolo_builder or default_yolo_builder
         self._classifier_builder = classifier_builder or default_classifier_builder
-        self._g5_s3_uri = g5_s3_uri or (lambda: get_settings().yolo_g5_s3_uri)
+        self._g5_s3_uri = g5_s3_uri or (lambda: get_settings().yolo_g5v2_s3_uri)
         self._classifier_s3_uris = classifier_s3_uris or (
-            lambda: convnext_s3_uri_list()
+            lambda: g5v2_ensemble_s3_uri_list()
         )
         self._lock = threading.Lock()
         self._loaded = False

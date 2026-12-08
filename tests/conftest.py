@@ -82,10 +82,9 @@ def seed_route_test_campaigns(db_path: str) -> None:
 def gateway_pool_for(gateway: FakeModelGateway) -> GatewayPool:
     return GatewayPool(
         gateway_factories={
-            "yolo-convnext-balanced": lambda g=gateway: g,
-            "yolo-convnext-recall": lambda g=gateway: g,
-            "two-stage-pt": lambda g=gateway: g,
             "yolo-fusion-v3": lambda g=gateway: g,
+            "yolo-fusion-mobilevit": lambda g=gateway: g,
+            "yolo-g5v2-convnext-mobilevit": lambda g=gateway: g,
         }
     )
 

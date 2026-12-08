@@ -5,9 +5,8 @@ from app.schemas.analysis import Detection, DetectionLabel
 
 DEFAULT_LABEL: DetectionLabel = "NOMBO"
 CLASS_LABELS = frozenset({"MILCO", "NOMBO"})
-# RetinaNet NMS is per class. The same contact can clear the score threshold as both
-# MILCO and NOMBO, and the fusion classifier then labels both crops. 0.5 matches
-# torchvision's default nms_thresh, applied without regard to the detector class.
+# Detector NMS can be per class, so one contact can arrive as two boxes.
+# 0.5 matches torchvision's default nms_thresh, applied without regard to class.
 OVERLAP_IOU_THRESHOLD = 0.5
 
 
@@ -98,7 +97,7 @@ def to_detections(
     image_height: int,
     labels: Sequence[str] | None = None,  # noqa: ARG001 - kept for call-site compat
 ) -> list[Detection]:
-    """Map two-stage gateway output to canonical detections.
+    """Map gateway output to canonical detections.
 
     Expects an iterable of mappings with pixel boxes and scores::
 

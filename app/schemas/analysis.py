@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.services.model_registry import DEFAULT_MODEL_ID
+
 DetectionLabel = Literal["MILCO", "NOMBO"]
 PrimaryClass = Literal["MILCO", "NOMBO"]
 ReviewStatus = Literal["pending", "confirmed", "false_positive"]
@@ -112,7 +114,7 @@ class AnalysisResult(BaseModel):
     image_url: str | None = None
     created_at: datetime
     inference_ms: int | None = None
-    model_id: str = "two-stage-pt"
+    model_id: str = DEFAULT_MODEL_ID
     ai_analysis: AiAnalysis | None = None
 
 
@@ -131,7 +133,7 @@ class AnalysisSummary(BaseModel):
     created_at: datetime
     inference_ms: int | None = None
     detection_count: int
-    model_id: str = "two-stage-pt"
+    model_id: str = DEFAULT_MODEL_ID
 
 
 class AnalysisListResponse(BaseModel):

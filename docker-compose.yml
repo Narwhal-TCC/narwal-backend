@@ -63,24 +63,10 @@ services:
       SEED_DEMO_USERNAME: demo
       SEED_DEMO_PASSWORD: demo
       SEED_DEMO_ORG_ID: demo
-      DETECTOR_LOCAL_PATH: /app/data/models/retinanet_melhor.pt
-      DETECTOR_S3_URI: s3://narwal/models/v1/retinanet_melhor.pt
-      CLASSIFIER_LOCAL_PATH: /app/data/models/fusion_ghostnetv2_mobilenetv2_melhor.pt
-      CLASSIFIER_S3_URI: s3://narwal/models/v1/fusion_ghostnetv2_mobilenetv2_melhor.pt
       INFERENCE_TIMEOUT_SECONDS: "60"
       DETECTOR_SCORE_THRESHOLD: "0.5"
-      YOLO_G5_LOCAL_PATH: /app/data/models/v2/G5_best.pt
-      YOLO_G5_S3_URI: s3://narwal/models/v2/G5_best.pt
       YOLO_A_LOCAL_PATH: /app/data/models/v2/yolo_a_best.pt
       YOLO_A_S3_URI: s3://narwal/models/v2/yolo_a_best.pt
-      CONVNEXT_LOCAL_PATHS: >-
-        /app/data/models/v2/convnext_pico_224_s42.pt,
-        /app/data/models/v2/convnext_pico_224_s43.pt,
-        /app/data/models/v2/convnext_pico_224_s44.pt
-      CONVNEXT_S3_URIS: >-
-        s3://narwal/models/v2/convnext_pico_224_s42.pt,
-        s3://narwal/models/v2/convnext_pico_224_s43.pt,
-        s3://narwal/models/v2/convnext_pico_224_s44.pt
       YOLO_G5V2_LOCAL_PATH: /app/data/models/v2/G5_best_v2.pt
       YOLO_G5V2_S3_URI: s3://narwal/models/v2/G5_best_v2.pt
       YOLO_G5V2_ENSEMBLE_LOCAL_PATHS: >-

@@ -30,8 +30,6 @@ def test_g5v2_defaults_and_ensemble_order(monkeypatch):
     monkeypatch.delenv("YOLO_G5V2_S3_URI", raising=False)
     monkeypatch.delenv("YOLO_G5V2_ENSEMBLE_S3_URIS", raising=False)
     monkeypatch.delenv("YOLO_G5V2_ENSEMBLE_LOCAL_PATHS", raising=False)
-    monkeypatch.delenv("YOLO_G5_LOCAL_PATH", raising=False)
-    monkeypatch.delenv("YOLO_G5_S3_URI", raising=False)
     get_settings.cache_clear()
     settings = get_settings()
 
@@ -39,8 +37,6 @@ def test_g5v2_defaults_and_ensemble_order(monkeypatch):
     assert settings.yolo_g5v2_s3_uri == "s3://narwal/models/v2/G5_best_v2.pt"
     assert g5v2_ensemble_s3_uri_list(settings) == ENSEMBLE_S3_DEFAULT
     assert g5v2_ensemble_local_path_list(settings) == ENSEMBLE_LOCAL_DEFAULT
-    assert settings.yolo_g5_local_path == "data/models/v2/G5_best.pt"
-    assert settings.yolo_g5_s3_uri == "s3://narwal/models/v2/G5_best.pt"
     get_settings.cache_clear()
 
 

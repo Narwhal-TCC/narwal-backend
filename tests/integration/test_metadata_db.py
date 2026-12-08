@@ -96,7 +96,7 @@ def test_fresh_database_includes_model_id_without_alter(tmp_path: Path):
         default_row = conn.execute(
             "SELECT dflt_value FROM pragma_table_info('analyses') WHERE name = 'model_id'"
         ).fetchone()
-        assert default_row[0] == "'two-stage-pt'"
+        assert default_row[0] == "'yolo-g5v2-convnext-mobilevit'"
     finally:
         conn.close()
 
@@ -136,7 +136,7 @@ def test_legacy_database_gains_model_id_default_on_existing_rows(tmp_path: Path)
         model_id = migrated.execute(
             "SELECT model_id FROM analyses WHERE analysis_id = 'an-legacy'"
         ).fetchone()[0]
-        assert model_id == "two-stage-pt"
+        assert model_id == "yolo-g5v2-convnext-mobilevit"
     finally:
         migrated.close()
 
@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS analyses (
   image_content_type TEXT NOT NULL,
   created_at TEXT NOT NULL,
   inference_ms INTEGER,
-  model_id TEXT NOT NULL DEFAULT 'two-stage-pt',
+  model_id TEXT NOT NULL DEFAULT 'yolo-g5v2-convnext-mobilevit',
   PRIMARY KEY (org_id, analysis_id)
 );
 """
