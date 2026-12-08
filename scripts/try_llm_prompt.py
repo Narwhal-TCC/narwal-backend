@@ -17,10 +17,10 @@ from app.core.config import get_settings
 from app.services.ai_analyst import SYSTEM_PROMPT
 
 PAYLOAD = {
-    "model_id": "yolo-convnext-balanced",
-    "model_label": "YOLO + ConvNeXt (equilibrado)",
+    "model_id": "yolo-g5v2-convnext-mobilevit",
+    "model_label": "YOLO G5 v2 + ConvNeXt/MobileViT",
     "model_description": (
-        "Recomendado no dia a dia: equilibra achar minas e limitar falsos alarmes."
+        "G5 re-treinado com ensemble ConvNeXt/MobileViT nos recortes."
     ),
     "image_width": 640,
     "image_height": 480,

@@ -76,10 +76,9 @@ class FakeAiAnalyst:
 def _pool_for(gateway: ConfigurableModelGateway) -> GatewayPool:
     return GatewayPool(
         gateway_factories={
-            "yolo-convnext-balanced": lambda g=gateway: g,
-            "yolo-convnext-recall": lambda g=gateway: g,
-            "two-stage-pt": lambda g=gateway: g,
             "yolo-fusion-v3": lambda g=gateway: g,
+            "yolo-fusion-mobilevit": lambda g=gateway: g,
+            "yolo-g5v2-convnext-mobilevit": lambda g=gateway: g,
         }
     )
 

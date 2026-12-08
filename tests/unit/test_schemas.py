@@ -23,10 +23,10 @@ def test_analysis_result_accepts_empty_detections():
         image_s3_key="analyses/org-demo/01JABCDEF/original.png",
         created_at=datetime(2026, 1, 1, tzinfo=UTC),
         inference_ms=42,
-        model_id="two-stage-pt",
+        model_id="yolo-g5v2-convnext-mobilevit",
     )
     assert result.detections == []
-    assert result.model_id == "two-stage-pt"
+    assert result.model_id == "yolo-g5v2-convnext-mobilevit"
 
 
 def test_analysis_summary_includes_model_id():
@@ -37,9 +37,9 @@ def test_analysis_summary_includes_model_id():
         status="succeeded",
         created_at=datetime(2026, 1, 1, tzinfo=UTC),
         detection_count=0,
-        model_id="two-stage-pt",
+        model_id="yolo-g5v2-convnext-mobilevit",
     )
-    assert summary.model_id == "two-stage-pt"
+    assert summary.model_id == "yolo-g5v2-convnext-mobilevit"
 
 
 def test_detection_accepts_milco_and_nombo_labels():

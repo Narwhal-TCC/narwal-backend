@@ -14,13 +14,15 @@ from PIL import Image
 
 from app.bootstrap.seed_demo_analyses import iter_labeled_samples
 from app.core.config import (
-    convnext_local_path_list,
-    convnext_s3_uri_list,
     g5v2_ensemble_local_path_list,
     g5v2_ensemble_s3_uri_list,
     get_settings,
 )
-from app.services.gateway_pool import YOLO_BALANCED_ID, YOLO_G5V2_MOBILEVIT_ID, GatewayPool
+from app.services.gateway_pool import (
+    YOLO_FUSION_V3_ID,
+    YOLO_G5V2_MOBILEVIT_ID,
+    GatewayPool,
+)
 from app.services.yolo_convnext_math import iou
 
 Box = tuple[float, float, float, float]
@@ -163,17 +165,16 @@ def build_local_store(repo_root: Path):
                 return candidate
         return fallback
 
-    g5_path = resolve(settings.yolo_g5_local_path, v2 / "G5_best.pt")
     g5v2_path = resolve(settings.yolo_g5v2_local_path, v2 / "G5_best_v2.pt")
     yolo_a_path = resolve(settings.yolo_a_local_path, v2 / "yolo_a_best.pt")
-    convnext_paths = [
-        resolve(local, v2 / Path(uri).name)
-        for local, uri in zip(
-            convnext_local_path_list(settings),
-            convnext_s3_uri_list(settings),
-            strict=True,
-        )
-    ]
+    fusion_v3_path = resolve(
+        settings.yolo_fusion_v3_classifier_local_path,
+        v3 / "fusao_edgenext_small_best.pt",
+    )
+    mobilevit_path = resolve(
+        settings.yolo_fusion_mobilevit_classifier_local_path,
+        v3 / "clf_fusao_mobilevitv2_100_s42.pt",
+    )
     ensemble_paths = [
         resolve(local, v3 / Path(uri).name)
         for local, uri in zip(
@@ -186,12 +187,11 @@ def build_local_store(repo_root: Path):
     class LocalStore:
         def download_model(self, s3_uri: str | None = None) -> bytes:
             mapping = {
-                settings.yolo_g5_s3_uri: g5_path,
                 settings.yolo_g5v2_s3_uri: g5v2_path,
                 settings.yolo_a_s3_uri: yolo_a_path,
+                settings.yolo_fusion_v3_classifier_s3_uri: fusion_v3_path,
+                settings.yolo_fusion_mobilevit_classifier_s3_uri: mobilevit_path,
             }
-            for uri, path in zip(convnext_s3_uri_list(settings), convnext_paths, strict=True):
-                mapping[uri] = path
             for uri, path in zip(
                 g5v2_ensemble_s3_uri_list(settings),
                 ensemble_paths,
@@ -268,8 +268,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--labels", type=Path, required=True, help="Directory of YOLO .txt labels")
     parser.add_argument(
         "--model-a",
-        default=YOLO_BALANCED_ID,
-        help="First model id (default: balanced)",
+        default=YOLO_FUSION_V3_ID,
+        help="First model id (default: YOLO A fusion v3)",
     )
     parser.add_argument(
         "--model-b",

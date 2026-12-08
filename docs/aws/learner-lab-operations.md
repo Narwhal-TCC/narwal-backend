@@ -35,7 +35,7 @@ BUCKET="$(terraform -chdir=infra output -raw app_bucket_name)"
 aws s3 sync data/models/ "s3://${BUCKET}/models/" --exclude "*/.*"
 ```
 
-Adjust paths to match `DETECTOR_S3_URI`, `YOLO_G5_S3_URI`, etc. in `.env.example`.
+Adjust paths to match `YOLO_A_S3_URI`, `YOLO_G5V2_S3_URI`, and the fusion classifier URIs in `.env.example`.
 
 ## Start / stop API (save credits)
 

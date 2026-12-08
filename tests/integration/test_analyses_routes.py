@@ -83,10 +83,9 @@ class ConfigurableModelGateway:
 def _pool_for_gateway(gateway: ConfigurableModelGateway) -> GatewayPool:
     return GatewayPool(
         gateway_factories={
-            "yolo-convnext-balanced": lambda g=gateway: g,
-            "yolo-convnext-recall": lambda g=gateway: g,
-            "two-stage-pt": lambda g=gateway: g,
             "yolo-fusion-v3": lambda g=gateway: g,
+            "yolo-fusion-mobilevit": lambda g=gateway: g,
+            "yolo-g5v2-convnext-mobilevit": lambda g=gateway: g,
         }
     )
 
@@ -903,27 +902,27 @@ def test_post_analyses_default_model_id_on_detail_list_and_stats(
 
     assert response.status_code == 200
     body = response.json()
-    assert body["model_id"] == "yolo-convnext-balanced"
+    assert body["model_id"] == "yolo-g5v2-convnext-mobilevit"
     assert_model_id_on_detail_list_and_stats(
-        client, headers, body["id"], "yolo-convnext-balanced"
+        client, headers, body["id"], "yolo-g5v2-convnext-mobilevit"
     )
 
 
-def test_post_analyses_explicit_two_stage_pt_returns_two_stage_pt(analyses_client):
+def test_post_analyses_explicit_model_id_is_stored(analyses_client):
     client, _ = analyses_client
     headers = auth_headers(client, "operator")
 
-    response = post_image(client, headers, png_bytes(), model_id="two-stage-pt")
+    response = post_image(client, headers, png_bytes(), model_id="yolo-fusion-v3")
 
     assert response.status_code == 200
     body = response.json()
-    assert body["model_id"] == "two-stage-pt"
+    assert body["model_id"] == "yolo-fusion-v3"
     assert_model_id_on_detail_list_and_stats(
-        client, headers, body["id"], "two-stage-pt"
+        client, headers, body["id"], "yolo-fusion-v3"
     )
 
 
-@pytest.mark.parametrize("bad_model_id", ["two-stage-pt ", "Two-Stage-Pt"])
+@pytest.mark.parametrize("bad_model_id", ["yolo-fusion-v3 ", "Yolo-Fusion-V3"])
 def test_post_analyses_unknown_model_id_returns_400_and_leaves_list_unchanged(
     analyses_client, bad_model_id
 ):
@@ -973,7 +972,7 @@ def test_post_analyses_model_unavailable_leaves_list_unchanged(analyses_client):
     headers = auth_headers(client, "operator")
     before = client.get("/analyses", headers=headers).json()["items"]
 
-    response = post_image(client, headers, png_bytes(), model_id="two-stage-pt")
+    response = post_image(client, headers, png_bytes(), model_id="yolo-fusion-v3")
 
     assert response.status_code == 503
     assert response.json()["code"] == "MODEL_UNAVAILABLE"
@@ -991,15 +990,14 @@ def test_post_analyses_routes_each_model_id_to_its_gateway(monkeypatch, tmp_path
     get_settings.cache_clear()
     get_object_store.cache_clear()
 
-    balanced = ConfigurableModelGateway(marker="balanced")
-    recall = ConfigurableModelGateway(marker="recall")
-    two_stage = ConfigurableModelGateway(marker="two-stage")
+    fusion_v3 = ConfigurableModelGateway(marker="fusion-v3")
+    mobilevit = ConfigurableModelGateway(marker="mobilevit")
+    g5v2 = ConfigurableModelGateway(marker="g5v2")
     pool = GatewayPool(
         gateway_factories={
-            "yolo-convnext-balanced": lambda g=balanced: g,
-            "yolo-convnext-recall": lambda g=recall: g,
-            "two-stage-pt": lambda g=two_stage: g,
-            "yolo-fusion-v3": lambda g=balanced: g,
+            "yolo-fusion-v3": lambda g=fusion_v3: g,
+            "yolo-fusion-mobilevit": lambda g=mobilevit: g,
+            "yolo-g5v2-convnext-mobilevit": lambda g=g5v2: g,
         }
     )
 
@@ -1024,9 +1022,9 @@ def test_post_analyses_routes_each_model_id_to_its_gateway(monkeypatch, tmp_path
         with TestClient(app) as client:
             headers = auth_headers(client, "operator")
             for model_id, gateway in (
-                ("yolo-convnext-balanced", balanced),
-                ("yolo-convnext-recall", recall),
-                ("two-stage-pt", two_stage),
+                ("yolo-fusion-v3", fusion_v3),
+                ("yolo-fusion-mobilevit", mobilevit),
+                ("yolo-g5v2-convnext-mobilevit", g5v2),
             ):
                 response = post_image(client, headers, png_bytes(), model_id=model_id)
                 assert response.status_code == 200

@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS analyses (
   image_content_type TEXT NOT NULL,
   created_at TEXT NOT NULL,
   inference_ms INTEGER,
-  model_id TEXT NOT NULL DEFAULT 'two-stage-pt',
+  model_id TEXT NOT NULL DEFAULT 'yolo-g5v2-convnext-mobilevit',
   PRIMARY KEY (org_id, analysis_id)
 );
 """
@@ -139,7 +139,7 @@ def test_legacy_database_gains_ai_columns_on_connect(tmp_path: Path):
             "analyses/org-1/an-legacy/original.png",
             "image/png",
             "2026-09-13T12:00:00+00:00",
-            "two-stage-pt",
+            "yolo-g5v2-convnext-mobilevit",
         ),
     )
     conn.commit()

@@ -1,7 +1,7 @@
 # New G5 detector + ConvNeXt/MobileViT classifier ensemble
 
 > Plan from this document. Each slice below carries its own shape - copy it, do not re-derive it.
-> Status: confirmed by Hideki (non-default first, flip after comparison), 2026-11-11
+> Status: historical. The older models (`yolo-convnext-balanced`, `yolo-convnext-recall`, `two-stage-pt`) were removed from the product. `yolo-g5v2-convnext-mobilevit` is the default.
 
 ## Situation
 

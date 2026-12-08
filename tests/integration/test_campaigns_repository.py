@@ -32,7 +32,7 @@ def _insert_analysis(
                 f"analyses/{org_id}/{analysis_id}/original.png",
                 "image/png",
                 "2026-09-13T12:00:00+00:00",
-                "two-stage-pt",
+                "yolo-g5v2-convnext-mobilevit",
                 campaign_id,
             ),
         )

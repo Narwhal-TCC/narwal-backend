@@ -64,7 +64,6 @@ def test_g5v2_weights_download_eight_artifacts_never_old_g5(monkeypatch):
 
     assert len(store.downloads) == 8
     assert len(set(store.downloads)) == 8
-    assert settings.yolo_g5_s3_uri not in store.downloads
     assert settings.yolo_g5v2_s3_uri in store.downloads
     assert store.downloads.count(settings.yolo_g5v2_s3_uri) == 1
     get_settings.cache_clear()

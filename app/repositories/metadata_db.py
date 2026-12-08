@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS analyses (
   image_content_type TEXT NOT NULL,
   created_at TEXT NOT NULL,
   inference_ms INTEGER,
-  model_id TEXT NOT NULL DEFAULT 'two-stage-pt',
+  model_id TEXT NOT NULL DEFAULT 'yolo-g5v2-convnext-mobilevit',
   campaign_id TEXT,
   latitude REAL,
   longitude REAL,
@@ -79,7 +79,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         conn.execute(
             """
             ALTER TABLE analyses
-              ADD COLUMN model_id TEXT NOT NULL DEFAULT 'two-stage-pt'
+              ADD COLUMN model_id TEXT NOT NULL DEFAULT 'yolo-g5v2-convnext-mobilevit'
             """
         )
     columns = _analyses_column_names(conn)

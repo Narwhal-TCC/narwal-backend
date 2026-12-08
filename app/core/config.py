@@ -31,66 +31,24 @@ class Settings(BaseSettings):
     seed_demo_password: str = Field(default="demo", alias="SEED_DEMO_PASSWORD")
     seed_demo_org_id: str = Field(default="demo", alias="SEED_DEMO_ORG_ID")
 
-    # Model / inference (dual-stage PyTorch)
-    detector_local_path: str | None = Field(
-        default="data/models/retinanet_melhor.pt",
-        alias="DETECTOR_LOCAL_PATH",
-    )
-    detector_s3_uri: str = Field(
-        default="s3://narwal/models/v1/retinanet_melhor.pt",
-        alias="DETECTOR_S3_URI",
-    )
-    classifier_local_path: str | None = Field(
-        default="data/models/fusion_ghostnetv2_mobilenetv2_melhor.pt",
-        alias="CLASSIFIER_LOCAL_PATH",
-    )
-    classifier_s3_uri: str = Field(
-        default="s3://narwal/models/v1/fusion_ghostnetv2_mobilenetv2_melhor.pt",
-        alias="CLASSIFIER_S3_URI",
-    )
+    # Inference
     inference_timeout_seconds: int = Field(default=60, alias="INFERENCE_TIMEOUT_SECONDS")
     detector_score_threshold: float = Field(
         default=0.5,
         ge=0.0,
         le=1.0,
         alias="DETECTOR_SCORE_THRESHOLD",
-        description=(
-            "Minimum RetinaNet score; must match training eval (notebook score_thresh=0.5)."
-        ),
+        description="Minimum detector score before crop classification.",
     )
 
-    # YOLO + ConvNeXt pipeline (v2 weights)
-    yolo_g5_s3_uri: str = Field(
-        default="s3://narwal/models/v2/G5_best.pt",
-        alias="YOLO_G5_S3_URI",
-    )
+    # YOLO A detector shared by the fusion models and G5 v2
     yolo_a_s3_uri: str = Field(
         default="s3://narwal/models/v2/yolo_a_best.pt",
         alias="YOLO_A_S3_URI",
     )
-    convnext_s3_uris: str = Field(
-        default=(
-            "s3://narwal/models/v2/convnext_pico_224_s42.pt,"
-            "s3://narwal/models/v2/convnext_pico_224_s43.pt,"
-            "s3://narwal/models/v2/convnext_pico_224_s44.pt"
-        ),
-        alias="CONVNEXT_S3_URIS",
-    )
-    yolo_g5_local_path: str | None = Field(
-        default="data/models/v2/G5_best.pt",
-        alias="YOLO_G5_LOCAL_PATH",
-    )
     yolo_a_local_path: str | None = Field(
         default="data/models/v2/yolo_a_best.pt",
         alias="YOLO_A_LOCAL_PATH",
-    )
-    convnext_local_paths: str | None = Field(
-        default=(
-            "data/models/v2/convnext_pico_224_s42.pt,"
-            "data/models/v2/convnext_pico_224_s43.pt,"
-            "data/models/v2/convnext_pico_224_s44.pt"
-        ),
-        alias="CONVNEXT_LOCAL_PATHS",
     )
 
     yolo_g5v2_s3_uri: str = Field(
@@ -165,22 +123,6 @@ def _split_csv(value: str) -> list[str]:
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-
-
-def convnext_s3_uri_list(settings: Settings | None = None) -> list[str]:
-    resolved = settings or get_settings()
-    uris = _split_csv(resolved.convnext_s3_uris)
-    if len(uris) != 3:
-        raise ValueError("CONVNEXT_S3_URIS must list exactly three classifier URIs")
-    return uris
-
-
-def convnext_local_path_list(settings: Settings | None = None) -> list[str]:
-    resolved = settings or get_settings()
-    raw = resolved.convnext_local_paths
-    if raw is None or raw == "":
-        return []
-    return _split_csv(raw)
 
 
 def g5v2_ensemble_s3_uri_list(settings: Settings | None = None) -> list[str]:

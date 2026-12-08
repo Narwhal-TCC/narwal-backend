@@ -132,10 +132,9 @@ class HangingModelGateway:
 def _pool_for(gateway: FakeModelGateway) -> GatewayPool:
     return GatewayPool(
         gateway_factories={
-            "yolo-convnext-balanced": lambda g=gateway: g,
-            "yolo-convnext-recall": lambda g=gateway: g,
-            "two-stage-pt": lambda g=gateway: g,
             "yolo-fusion-v3": lambda g=gateway: g,
+            "yolo-fusion-mobilevit": lambda g=gateway: g,
+            "yolo-g5v2-convnext-mobilevit": lambda g=gateway: g,
         }
     )
 
@@ -466,24 +465,24 @@ def test_inference_timeout_returns_timeout_error_without_success_row():
 
 
 @pytest.mark.parametrize("model_id", [None, ""])
-def test_analyze_omitted_or_empty_model_id_stores_balanced_pipeline(model_id):
+def test_analyze_omitted_or_empty_model_id_stores_default_pipeline(model_id):
     repository = FakeAnalysisRepository()
     service = build_service(repository=repository)
 
     result = analyze(service, model_id=model_id)
 
-    assert result.model_id == "yolo-convnext-balanced"
-    assert repository.puts[0]["model_id"] == "yolo-convnext-balanced"
+    assert result.model_id == "yolo-g5v2-convnext-mobilevit"
+    assert repository.puts[0]["model_id"] == "yolo-g5v2-convnext-mobilevit"
 
 
-def test_analyze_explicit_two_stage_pt_stores_two_stage_pt():
+def test_analyze_explicit_model_id_is_stored():
     repository = FakeAnalysisRepository()
     service = build_service(repository=repository)
 
-    result = analyze(service, model_id="two-stage-pt")
+    result = analyze(service, model_id="yolo-fusion-v3")
 
-    assert result.model_id == "two-stage-pt"
-    assert repository.puts[0]["model_id"] == "two-stage-pt"
+    assert result.model_id == "yolo-fusion-v3"
+    assert repository.puts[0]["model_id"] == "yolo-fusion-v3"
 
 
 def test_analyze_unknown_model_id_raises_without_gateway_or_repository_write():
@@ -530,7 +529,7 @@ def test_analyze_model_unavailable_with_model_id_leaves_no_insert():
     )
 
     with pytest.raises(ModelUnavailableError):
-        analyze(service, model_id="two-stage-pt")
+        analyze(service, model_id="yolo-fusion-v3")
 
     assert store.puts == []
     assert repository.puts == []

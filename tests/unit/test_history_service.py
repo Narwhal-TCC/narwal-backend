@@ -29,7 +29,7 @@ def record(
     coordinates: str | None = None,
     collected_at: str | None = None,
     created_at: str = "2026-09-13T12:00:00+00:00",
-    model_id: str | None = "two-stage-pt",
+    model_id: str | None = "yolo-g5v2-convnext-mobilevit",
 ) -> dict:
     payload = {
         "id": analysis_id,
@@ -429,16 +429,16 @@ def test_get_org_stats_populated_org():
 
 
 def test_get_list_and_stats_last_analysis_return_stored_model_id():
-    service = build_service([record("an-1", "org-1", model_id="two-stage-pt")])
+    service = build_service([record("an-1", "org-1", model_id="yolo-g5v2-convnext-mobilevit")])
 
     detail = service.get_analysis("org-1", "an-1")
     summary = service.list_analyses("org-1").items[0]
     stats = service.get_org_stats("org-1")
 
-    assert detail.model_id == "two-stage-pt"
-    assert summary.model_id == "two-stage-pt"
+    assert detail.model_id == "yolo-g5v2-convnext-mobilevit"
+    assert summary.model_id == "yolo-g5v2-convnext-mobilevit"
     assert stats.last_analysis is not None
-    assert stats.last_analysis.model_id == "two-stage-pt"
+    assert stats.last_analysis.model_id == "yolo-g5v2-convnext-mobilevit"
 
 
 def test_get_org_stats_active_campaign_from_newest_linked_record():
@@ -508,11 +508,11 @@ def test_list_q_matches_linked_campaign_name():
     assert [item.id for item in page.items] == ["an-1"]
 
 
-def test_history_without_model_id_on_record_defaults_to_two_stage_pt():
+def test_history_without_model_id_on_record_defaults_to_current_default():
     stored = record("an-legacy", "org-1")
     del stored["model_id"]
     service = build_service([stored])
 
-    assert service.get_analysis("org-1", "an-legacy").model_id == "two-stage-pt"
-    assert service.list_analyses("org-1").items[0].model_id == "two-stage-pt"
-    assert service.get_org_stats("org-1").last_analysis.model_id == "two-stage-pt"
+    assert service.get_analysis("org-1", "an-legacy").model_id == "yolo-g5v2-convnext-mobilevit"
+    assert service.list_analyses("org-1").items[0].model_id == "yolo-g5v2-convnext-mobilevit"
+    assert service.get_org_stats("org-1").last_analysis.model_id == "yolo-g5v2-convnext-mobilevit"

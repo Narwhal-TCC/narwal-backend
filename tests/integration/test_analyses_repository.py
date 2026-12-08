@@ -202,16 +202,16 @@ def test_image_s3_key_persisted_without_blob_column(repository):
     assert "image_blob" not in columns
 
 
-def test_put_get_round_trips_default_model_id_balanced(repository):
+def test_put_get_round_trips_default_model_id(repository):
     repo, _ = repository
     _put(repo, "an-model", "org-1")
 
     record = repo.get_analysis("org-1", "an-model")
 
-    assert record["model_id"] == "yolo-convnext-balanced"
+    assert record["model_id"] == "yolo-g5v2-convnext-mobilevit"
 
 
-def test_null_model_id_in_sql_reads_back_as_two_stage_pt():
+def test_null_model_id_in_sql_reads_back_as_current_default():
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
     conn.execute(
@@ -255,7 +255,7 @@ def test_null_model_id_in_sql_reads_back_as_two_stage_pt():
     row = conn.execute("SELECT * FROM analyses").fetchone()
     conn.close()
 
-    assert _to_record(row)["model_id"] == "two-stage-pt"
+    assert _to_record(row)["model_id"] == "yolo-g5v2-convnext-mobilevit"
 
 
 def test_reopen_same_path_returns_stored_analysis(repository):
